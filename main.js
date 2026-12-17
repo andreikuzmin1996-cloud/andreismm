@@ -12,10 +12,14 @@ const [title,kind,goal,result,url,caption]=works[i];
 $('#project').innerHTML='<div class="label">'+kind+'</div><h3>'+title+'</h3><h4>Задача</h4><p>'+goal+'</p><h4>Что я сделал</h4><p>'+result+'</p><a class="textlink" href="'+url+'" target="_blank" rel="noopener">'+caption+'</a>';
 document.querySelectorAll('#choices button').forEach((el,j)=>el.setAttribute('aria-pressed',j===i))
 }
-works.forEach(([title],i)=>{const b=document.createElement('button');b.textContent=title;b.setAttribute('aria-controls','project');b.onclick=()=>{selectProject(i);if(matchMedia('(max-width:800px)').matches)$('#project').scrollIntoView({block:'nearest'})};$('#choices').append(b)});selectProject(0);
-document.querySelectorAll('details button').forEach((b,i)=>b.onclick=()=>{form.elements.goal.selectedIndex=i;location.hash='contact';form.elements.brief.focus({preventScroll:true})});
+works.forEach(([title],i)=>{const b=document.createElement('button');b.textContent=title;b.setAttribute('aria-controls','project');b.onclick=()=>{selectProject(i);if(matchMedia('(max-width:800px)').matches)$('#project').scrollIntoView({block:'start'})};$('#choices').append(b)});selectProject(0);
+document.querySelectorAll('details button').forEach((b,i)=>b.onclick=()=>{form.elements.goal.selectedIndex=i;location.hash='contact';if(!matchMedia('(max-width:800px)').matches)form.elements.brief.focus({preventScroll:true})});
 function menu(open){$('#links').classList.toggle('open',open);$('#menu').setAttribute('aria-expanded',open);$('#menu').textContent=open?'×':'☰'}
 $('#menu').onclick=()=>menu(!$('#links').classList.contains('open'));$('#links').onclick=()=>menu(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 const form=$('form'),brief=()=> 'Андрей, здравствуйте! Меня интересует услуга «'+form.elements.goal.value+'».\n\n'+form.elements.brief.value.trim()+'\n\nПодскажите, пожалуйста, сроки и стоимость.';
 form.onsubmit=e=>{e.preventDefault();location.href='mailto:andreikuzmin1996@gmail.com?subject='+encodeURIComponent(form.elements.goal.value)+'&body='+encodeURIComponent(brief());$('#status').textContent='Если почта не открылась, скопируйте текст и отправьте его на andreikuzmin1996@gmail.com.'};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(brief());$('#status').textContent='Текст скопирован. Отправьте его на andreikuzmin1996@gmail.com.'}catch{let field=document.createElement('textarea');field.readOnly=true;field.value=brief();$('#status').replaceChildren(field);field.select()}};
+document.addEventListener('click',e=>{
+  if(!e.target.closest('nav,#menu') && $('#links').classList.contains('open')) menu(false);
+});
+matchMedia('(max-width:800px)').addEventListener('change',()=>menu(false));
